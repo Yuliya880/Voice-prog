@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceMod Pro - Изменение Голоса</title>
+    <style>
+        :root {
+            --bg-primary: #F8F9FA;
+            --bg-card: #FFFFFF;
+            --text-primary: #2C3E50;
+            --text-secondary: #7F8C8D;
+            --green-primary: #2ECC71;
+            --green-dark: #27AE60;
+            --green-light: #A9DFBF;
+            --green-accent: #1ABC9C;
+            --red: #E74C3C;
+            --red-dark: #C0392B;
+            --blue: #3498DB;
+            --blue-dark: #2980B9;
+            --orange: #F39C12;
+            --purple: #9B59B6;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 4px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8f5e9 50%, #f1f8e9 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 750px;
+        }
+
+        /* Заголовок */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            padding: 0 4px;
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .title-icon {
+            font-size: 32px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--red);
+            transition: all 0.3s ease;
+        }
+
+        .status-dot.active {
+            background: var(--green-primary);
+            box-shadow: 0 0 12px rgba(46, 204, 113, 0.5);
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.file-loaded {
+            background: var(--orange);
+            box-shadow: 0 0 12px rgba(243, 156, 18, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 8px rgba(46, 204, 113, 0.4); }
+            50% { box-shadow: 0 0 20px rgba(46, 204, 113, 0.8); }
+        }
+
+        /* Карточки */
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+        }
+
+        /* Режимы работы */
+        .mode-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            background: #F0F3F5;
+            padding: 4px;
+            border-radius: 12px;
+        }
+
+        .mode-tab {
+            flex: 1;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .mode-tab.active {
+            background: white;
+            color: var(--text-primary);
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .mode-tab:hover:not(.active) {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Кнопки управления */
+        .control-buttons {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-start {
+            background: var(--green-primary);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-start:hover:not(:disabled) {
+            background: var(--green-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.4);
+        }
+
+        .btn-stop {
+            background: var(--red);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-stop:hover:not(:disabled) {
+            background: var(--red-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .btn-listen {
+            background: var(--blue);
+            color: white;
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .btn-listen:hover:not(:disabled) {
+            background: var(--blue-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-upload {
+            background: var(--blue);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-upload:hover:not(:disabled) {
+            background: var(--blue-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .btn-icon {
+            font-size: 18px;
+        }
+
+        /* Загрузка файла */
+        .file-upload-area {
+            border: 2px dashed #D5DBDB;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: #FAFBFC;
+        }
+
+        .file-upload-area:hover {
+            border-color: var(--blue);
+            background: #F0F8FF;
+        }
+
+        .file-upload-area.dragover {
+            border-color: var(--green-primary);
+            background: #F0FBF5;
+            transform: scale(1.02);
+        }
+
+        .file-upload-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .file-upload-text {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .file-upload-subtext {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .file-info {
+            display: none;
+            background: #EBF5FB;
+            border: 1px solid #AED6F1;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .file-info.show {
+            display: flex;
+        }
+
+        .file-info-icon {
+            font-size: 24px;
+        }
+
+        .file-info-details {
+            flex: 1;
+        }
+
+        .file-info-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .file-info-size {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .file-info-remove {
+            background: var(--red);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: background 0.3s ease;
+        }
+
+        .file-info-remove:hover {
+            background: var(--red-dark);
+        }
+
+        /* Выбор эффекта */
+        .effect-section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .effect-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .effect-btn {
+            padding: 14px 8px;
+            border: 2px solid #E8ECF0;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+            text-align: center;
+            position: relative;
+        }
+
+        .effect-btn:hover {
+            border-color: var(--green-light);
+            background: #F0FBF5;
+        }
+
+        .effect-btn.active {
+            border-color: var(--green-primary);
+            background: #E8F8F0;
+            color: var(--green-dark);
+            font-weight: 600;
+            box-shadow: 0 2px 10px rgba(46, 204, 113, 0.2);
+        }
+
+        .effect-btn.custom-effect {
+            border-color: var(--purple);
+            background: #F5EEF8;
+        }
+
+        .effect-btn.custom-effect:hover {
+            background: #EDE0F4;
+        }
+
+        .effect-icon {
+            display: block;
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+
+        .effect-delete {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--red);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .effect-btn.custom-effect:hover .effect-delete {
+            display: flex;
+        }
+
+        /* Создание эффекта */
+        .create-effect-btn {
+            width: 100%;
+            padding: 12px;
+            background: transparent;
+            border: 2px dashed var(--purple);
+            border-radius: 12px;
+            color: var(--purple);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .create-effect-btn:hover {
+            background: #F5EEF8;
+            border-style: solid;
+        }
+
+        .custom-effect-params {
+            display: none;
+            background: #F5EEF8;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .custom-effect-params.show {
+            display: block;
+        }
+
+        .param-group {
+            margin-bottom: 16px;
+        }
+
+        .param-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .param-value {
+            font-weight: 600;
+            color: var(--purple);
+        }
+
+        .param-slider {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            border-radius: 3px;
+            background: #D5DBDB;
+            outline: none;
+        }
+
+        .param-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid var(--purple);
+            cursor: pointer;
+        }
+
+        .save-effect-btn {
+            width: 100%;
+            padding: 10px;
+            background: var(--purple);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .save-effect-btn:hover {
+            background: #8E44AD;
+        }
+
+        /* Слайдер тона */
+        .pitch-control {
+            margin-bottom: 8px;
+        }
+
+        .pitch-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .pitch-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .pitch-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--green-primary);
+            min-width: 40px;
+            text-align: right;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(to right, #2ECC71, #E8ECF0);
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid var(--green-primary);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            transition: all 0.2s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            border-color: var(--green-dark);
+        }
+
+        .pitch-marks {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            padding: 0 4px;
+        }
+
+        /* Громкость */
+        .volume-control {
+            margin-top: 20px;
+        }
+
+        .volume-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .volume-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .volume-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--blue);
+        }
+
+        /* Визуализация */
+        .visualizer-container {
+            height: 100px;
+            background: #F8F9FA;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .visualizer {
+            width: 100%;
+            height: 100%;
+        }
+
+        .visualizer-placeholder {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #BDC3C7;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        /* Модальное окно */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from {
+                transform: scale(0.9) translateY(-30px);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: #F0F3F5;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: #E8ECF0;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-visualizer {
+            width: 100%;
+            height: 150px;
+            background: #F8F9FA;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .modal-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .modal-play-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: var(--green-primary);
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .modal-play-btn:hover {
+            background: var(--green-dark);
+            transform: scale(1.05);
+        }
+
+        .modal-play-btn.playing {
+            background: var(--orange);
+        }
+
+        .modal-progress {
+            flex: 1;
+            height: 6px;
+            -webkit-appearance: none;
+            border-radius: 3px;
+            background: #E8ECF0;
+            outline: none;
+        }
+
+        .modal-progress::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--green-primary);
+            cursor: pointer;
+        }
+
+        .modal-time {
+            font-size: 13px;
+            color: var(--text-secondary);
+            min-width: 80px;
+            text-align: right;
+        }
+
+        .modal-effect-info {
+            background: #F0FBF5;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 16px;
+            font-size: 13px;
+            color: var(--green-dark);
+        }
+
+        /* Подвал */
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 16px;
+            padding: 0 4px;
+            font-size: 12px;
+            color: #BDC3C7;
+        }
+
+        /* Уведомления */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 20px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 500;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            max-width: 350px;
+        }
+
+        .notification.success {
+            background: var(--green-primary);
+        }
+
+        .notification.error {
+            background: var(--red);
+        }
+
+        .notification.info {
+            background: var(--blue);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 600px) {
+            .effect-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .title {
+                font-size: 22px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .mode-tabs {
+                flex-direction: column;
+            }
+
+            .modal {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Заголовок -->
+        <div class="header">
+            <div class="title">
+                <span class="title-icon">🎙️</span>
+                Изменитель Голоса Про
+            </div>
+            <div class="status-indicator">
+                <span id="statusText">Неактивен</span>
+                <div class="status-dot" id="statusDot"></div>
+            </div>
+        </div>
+
+        <!-- Карточка управления -->
+        <div class="card">
+            <div class="card-title">🎛️ Режим работы</div>
+            
+            <!-- Режимы -->
+            <div class="mode-tabs">
+                <button class="mode-tab active" data-mode="microphone" onclick="switchMode('microphone')">
+                    <span>🎤</span> Микрофон
+                </button>
+                <button class="mode-tab" data-mode="file" onclick="switchMode('file')">
+                    <span>📁</span> Аудиофайл
+                </button>
+            </div>
+
+            <!-- Загрузка файла -->
+            <div id="fileUploadSection" class="hidden">
+                <div class="file-upload-area" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                    <div class="file-upload-icon">📁</div>
+                    <div class="file-upload-text">Выберите или перетащите аудиофайл</div>
+                    <div class="file-upload-subtext">MP3, WAV, OGG, AAC, FLAC (до 50 МБ)</div>
+                </div>
+                <input type="file" id="fileInput" accept="audio/*" style="display: none;" onchange="handleFileSelect(event)">
+                
+                <div class="file-info" id="fileInfo">
+                    <div class="file-info-icon">🎵</div>
+                    <div class="file-info-details">
+                        <div class="file-info-name" id="fileName"></div>
+                        <div class="file-info-size" id="fileSize"></div>
+                    </div>
+                    <button class="file-info-remove" onclick="removeFile()">✕</button>
+                </div>
+            </div>
+
+            <!-- Кнопки управления -->
+            <div class="control-buttons">
+                <button class="btn btn-start" id="startBtn" onclick="startProcessing()">
+                    <span class="btn-icon">▶</span> Начать обработку
+                </button>
+                <button class="btn btn-stop" id="stopBtn" onclick="stopProcessing()" disabled>
+                    <span class="btn-icon">⏹️</span> Остановить
+                </button>
+            </div>
+
+            <!-- Предустановленные эффекты -->
+            <div class="effect-section-title">
+                <span>✨</span> Предустановленные эффекты
+            </div>
+            <div class="effect-grid" id="presetEffects">
+                <div class="effect-btn active" data-effect="normal" onclick="selectEffect('normal', this)">
+                    <span class="effect-icon">😊</span>
+                    Обычный
+                </div>
+                <div class="effect-btn" data-effect="robot" onclick="selectEffect('robot', this)">
+                    <span class="effect-icon">🤖</span>
+                    Робот
+                </div>
+                <div class="effect-btn" data-effect="squirrel" onclick="selectEffect('squirrel', this)">
+                    <span class="effect-icon">🐿️</span>
+                    Белка
+                </div>
+                <div class="effect-btn" data-effect="demon" onclick="selectEffect('demon', this)">
+                    <span class="effect-icon">👹</span>
+                    Демон
+                </div>
+            </div>
+
+            <!-- Пользовательские эффекты -->
+            <div class="effect-section-title" id="customEffectsTitle" style="display: none;">
+                <span>🎨</span> Мои эффекты
+            </div>
+            <div class="effect-grid" id="customEffects"></div>
+
+            <!-- Создание эффекта -->
+            <button class="create-effect-btn" onclick="toggleEffectCreator()">
+                ➕ Создать свой эффект
+            </button>
+
+            <div class="custom-effect-params" id="effectCreator">
+                <div class="param-group">
+                    <div class="param-label">
+                        <span>Искажение</span>
+                        <span class="param-value" id="distortionValue">0</span>
+                    </div>
+                    <input type="range" class="param-slider" id="distortionSlider" min="0" max="100" value="0" 
+                           oninput="updateParamValue('distortion')">
+                </div>
+                
+                <div class="param-group">
+                    <div class="param-label">
+                        <span>Реверберация</span>
+                        <span class="param-value" id="reverbValue">0</span>
+                    </div>
+                    <input type="range" class="param-slider" id="reverbSlider" min="0" max="100" value="0" 
+                           oninput="updateParamValue('reverb')">
+                </div>
+                
+                <div class="param-group">
+                    <div class="param-label">
+                        <span>Эхо</span>
+                        <span class="param-value" id="echoValue">0</span>
+                    </div>
+                    <input type="range" class="param-slider" id="echoSlider" min="0" max="100" value="0" 
+                           oninput="updateParamValue('echo')">
+                </div>
+                
+                <div class="param-group">
+                    <div class="param-label">
+                        <span>Скорость</span>
+                        <span class="param-value" id="speedValue">1x</span>
+                    </div>
+                    <input type="range" class="param-slider" id="speedSlider" min="50" max="200" value="100" 
+                           oninput="updateParamValue('speed')">
+                </div>
+                
+                <div class="param-group">
+                    <div class="param-label">
+                        <span>Название эффекта</span>
+                    </div>
+                    <input type="text" id="effectName" placeholder="Мой эффект" 
+                           style="width: 100%; padding: 8px 12px; border: 1px solid #D5DBDB; border-radius: 8px; font-size: 14px;">
+                </div>
+                
+                <button class="save-effect-btn" onclick="saveCustomEffect()">
+                    💾 Сохранить эффект
+                </button>
+            </div>
+
+            <!-- Слайдер тона -->
+            <div class="pitch-control">
+                <div class="pitch-header">
+                    <span class="pitch-label">🎵 Тон</span>
+                    <span class="pitch-value" id="pitchValue">0</span>
+                </div>
+                <input type="range" id="pitchSlider" min="-12" max="12" value="0" 
+                       oninput="updatePitch(this.value)">
+                <div class="pitch-marks">
+                    <span>-12</span><span>-8</span><span>-4</span>
+                    <span>0</span><span>+4</span><span>+8</span><span>+12</span>
+                </div>
+            </div>
+
+            <!-- Громкость -->
+            <div class="volume-control">
+                <div class="volume-header">
+                    <span class="volume-label">🔊 Громкость</span>
+                    <span class="volume-value" id="volumeValue">100%</span>
+                </div>
+                <input type="range" id="volumeSlider" min="0" max="200" value="100" 
+                       oninput="updateVolume(this.value)">
+            </div>
+
+            <!-- Кнопка прослушивания -->
+            <button class="btn btn-listen" id="listenBtn" onclick="openListenModal()">
+                <span class="btn-icon">👂</span> Прослушать результат
+            </button>
+        </div>
+
+        <!-- Визуализация -->
+        <div class="card">
+            <div class="card-title">📊 Визуализация</div>
+            <div class="visualizer-container">
+                <canvas class="visualizer" id="visualizer"></canvas>
+                <div class="visualizer-placeholder" id="visualizerPlaceholder">
+                    Ожидание активации...
+                </div>
+            </div>
+        </div>
+
+        <!-- Подвал -->
+        <div class="footer">
+            <span id="footerStatus">Готов к работе</span>
+            <span>Изменитель Голоса Про v2.0</span>
+        </div>
+    </div>
+
+    <!-- Модальное окно прослушивания -->
+    <div class="modal-overlay" id="listenModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">👂 Прослушивание результата</div>
+                <button class="modal-close" onclick="closeListenModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <canvas class="modal-visualizer" id="modalVisualizer"></canvas>
+                <div class="modal-controls">
+                    <button class="modal-play-btn" id="modalPlayBtn" onclick="toggleModalPlayback()">
+                        ▶
+                    </button>
+                    <input type="range" class="modal-progress" id="modalProgress" min="0" max="100" value="0" 
+                           oninput="seekModalPlayback(this.value)">
+                    <span class="modal-time" id="modalTime">00:00 / 00:00</span>
+                </div>
+                <div class="modal-effect-info" id="modalEffectInfo">
+                    Текущий эффект: Обычный | Тон: 0 | Громкость: 100%
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Глобальные переменные
+        let audioContext = null;
+        let mediaStream = null;
+        let sourceNode = null;
+        let analyserNode = null;
+        let gainNode = null;
+        let isRunning = false;
+        let currentMode = 'microphone';
+        let currentEffect = 'normal';
+        let pitchShift = 0;
+        let currentVolume = 100;
+        let selectedFile = null;
+        let fileAudioBuffer = null;
+        let fileSourceNode = null;
+        
+        // Пользовательские эффекты
+        let customEffects = [];
+        let customEffectParams = {
+            distortion: 0,
+            reverb: 0,
+            echo: 0,
+            speed: 100,
+            name: ''
+        };
+        
+        // Модальное окно
+        let modalAudioContext = null;
+        let modalAnalyser = null;
+        let modalSource = null;
+        let isModalPlaying = false;
+        let modalAnimationId = null;
+
+        // Загрузка сохраненных эффектов
+        function loadCustomEffects() {
+            const saved = localStorage.getItem('voiceModCustomEffects');
+            if (saved) {
+                customEffects = JSON.parse(saved);
+                renderCustomEffects();
+            }
+        }
+
+        // Сохранение эффектов
+        function saveCustomEffects() {
+            localStorage.setItem('voiceModCustomEffects', JSON.stringify(customEffects));
+        }
+
+        // Отрисовка пользовательских эффектов
+        function renderCustomEffects() {
+            const container = document.getElementById('customEffects');
+            const title = document.getElementById('customEffectsTitle');
+            
+            container.innerHTML = '';
+            
+            if (customEffects.length > 0) {
+                title.style.display = 'block';
+            } else {
+                title.style.display = 'none';
+            }
+            
+            customEffects.forEach((effect, index) => {
+                const btn = document.createElement('div');
+                btn.className = 'effect-btn custom-effect';
+                btn.setAttribute('data-effect', `custom-${index}`);
+                btn.onclick = function() { selectEffect(`custom-${index}`, this); };
+                
+                btn.innerHTML = `
+                    <span class="effect-icon">🎨</span>
+                    ${effect.name}
+                    <button class="effect-delete" onclick="event.stopPropagation(); deleteCustomEffect(${index})">✕</button>
+                `;
+                
+                container.appendChild(btn);
+            });
+        }
+
+        // Удаление пользовательского эффекта
+        function deleteCustomEffect(index) {
+            customEffects.splice(index, 1);
+            saveCustomEffects();
+            renderCustomEffects();
+            
+            if (currentEffect.startsWith('custom-')) {
+                currentEffect = 'normal';
+                document.querySelectorAll('.effect-btn').forEach(btn => btn.classList.remove('active'));
+                document.querySelector('[data-effect="normal"]').classList.add('active');
+            }
+            
+            showNotification('Эффект удален', 'info');
+        }
+
+        // Сохранение пользовательского эффекта
+        function saveCustomEffect() {
+            const name = document.getElementById('effectName').value.trim() || 'Мой эффект';
+            
+            const effect = {
+                name: name,
+                distortion: customEffectParams.distortion,
+                reverb: customEffectParams.reverb,
+                echo: customEffectParams.echo,
+                speed: customEffectParams.speed
+            };
+            
+            customEffects.push(effect);
+            saveCustomEffects();
+            renderCustomEffects();
+            
+            // Сбрасываем форму
+            document.getElementById('distortionSlider').value = 0;
+            document.getElementById('reverbSlider').value = 0;
+            document.getElementById('echoSlider').value = 0;
+            document.getElementById('speedSlider').value = 100;
+            document.getElementById('effectName').value = '';
+            updateParamValue('distortion');
+            updateParamValue('reverb');
+            updateParamValue('echo');
+            updateParamValue('speed');
+            
+            document.getElementById('effectCreator').classList.remove('show');
+            
+            showNotification(`Эффект "${name}" сохранен`, 'success');
+        }
+
+        // Обновление параметров эффекта
+        function updateParamValue(param) {
+            const slider = document.getElementById(`${param}Slider`);
+            const value = parseInt(slider.value);
+            
+            customEffectParams[param] = value;
+            
+            switch(param) {
+                case 'distortion':
+                    document.getElementById('distortionValue').textContent = value + '%';
+                    break;
+                case 'reverb':
+                    document.getElementById('reverbValue').textContent = value + '%';
+                    break;
+                case 'echo':
+                    document.getElementById('echoValue').textContent = value + '%';
+                    break;
+                case 'speed':
+                    document.getElementById('speedValue').textContent = (value / 100).toFixed(1) + 'x';
+                    break;
+            }
+        }
+
+        // Переключение создателя эффектов
+        function toggleEffectCreator() {
+            const creator = document.getElementById('effectCreator');
+            creator.classList.toggle('show');
+        }
+
+        // Визуализация
+        const canvas = document.getElementById('visualizer');
+        const canvasCtx = canvas.getContext('2d');
+        let animationId = null;
+
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Переключение режимов
+        function switchMode(mode) {
+            if (isRunning) {
+                showNotification('Сначала остановите обработку', 'error');
+                return;
+            }
+
+            currentMode = mode;
+            
+            document.querySelectorAll('.mode-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`[data-mode="${mode}"]`).classList.add('active');
+
+            const fileSection = document.getElementById('fileUploadSection');
+            const startBtn = document.getElementById('startBtn');
+            
+            if (mode === 'file') {
+                fileSection.classList.remove('hidden');
+                startBtn.innerHTML = selectedFile ? '<span class="btn-icon">▶</span> Обработать файл' : '<span class="btn-icon">📁</span> Выберите файл';
+            } else {
+                fileSection.classList.add('hidden');
+                startBtn.innerHTML = '<span class="btn-icon">▶</span> Начать обработку';
+            }
+
+            updateUIState();
+        }
+
+        // Drag and drop
+        const dropZone = document.getElementById('dropZone');
+        
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        }
+
+        function handleFile(file) {
+            const validTypes = ['audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/aac', 'audio/flac', 'audio/mp4', 'audio/x-m4a'];
+            if (!validTypes.includes(file.type) && !file.name.match(/\.(mp3|wav|ogg|aac|flac|m4a)$/i)) {
+                showNotification('Неподдерживаемый формат файла', 'error');
+                return;
+            }
+
+            if (file.size > 50 * 1024 * 1024) {
+                showNotification('Файл слишком большой (максимум 50 МБ)', 'error');
+                return;
+            }
+
+            selectedFile = file;
+            
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileSize').textContent = formatFileSize(file.size);
+            document.getElementById('fileInfo').classList.add('show');
+            document.getElementById('dropZone').style.display = 'none';
+            
+            document.getElementById('startBtn').innerHTML = '<span class="btn-icon">▶</span> Обработать файл';
+            
+            showNotification('Файл загружен успешно', 'success');
+            updateUIState();
+        }
+
+        function removeFile() {
+            selectedFile = null;
+            fileAudioBuffer = null;
+            
+            document.getElementById('fileInfo').classList.remove('show');
+            document.getElementById('dropZone').style.display = 'block';
+            document.getElementById('fileInput').value = '';
+            
+            document.getElementById('startBtn').innerHTML = '<span class="btn-icon">📁</span> Выберите файл';
+            
+            showNotification('Файл удален', 'info');
+            updateUIState();
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' Б';
+            if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' КБ';
+            return (bytes / 1048576).toFixed(1) + ' МБ';
+        }
+
+        // Запуск обработки
+        async function startProcessing() {
+            try {
+                if (currentMode === 'microphone') {
+                    await startMicrophoneMode();
+                } else {
+                    await startFileMode();
+                }
+            } catch (error) {
+                console.error('Ошибка запуска:', error);
+                showNotification('Ошибка: ' + error.message, 'error');
+                stopProcessing();
+            }
+        }
+
+        async function startMicrophoneMode() {
+            showNotification('Запрашиваем доступ к микрофону...', 'info');
+            
+            mediaStream = await navigator.mediaDevices.getUserMedia({ 
+                audio: {
+                    echoCancellation: false,
+                    noiseSuppression: false,
+                    autoGainControl: false,
+                    sampleRate: 44100
+                } 
+            });
+
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            if (audioContext.state === 'suspended') {
+                await audioContext.resume();
+            }
+
+            sourceNode = audioContext.createMediaStreamSource(mediaStream);
+            analyserNode = audioContext.createAnalyser();
+            analyserNode.fftSize = 256;
+            gainNode = audioContext.createGain();
+            gainNode.gain.value = currentVolume / 100;
+
+            setupAudioGraph('microphone');
+
+            isRunning = true;
+            updateUIState();
+            
+            document.getElementById('visualizerPlaceholder').style.display = 'none';
+            drawVisualizer();
+            
+            showNotification('Микрофон активирован', 'success');
+        }
+
+        async function startFileMode() {
+            if (!selectedFile) {
+                showNotification('Пожалуйста, выберите аудиофайл', 'error');
+                return;
+            }
+
+            showNotification('Обрабатываем файл...', 'info');
+
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            if (audioContext.state === 'suspended') {
+                await audioContext.resume();
+            }
+
+            const arrayBuffer = await selectedFile.arrayBuffer();
+            fileAudioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+
+            analyserNode = audioContext.createAnalyser();
+            analyserNode.fftSize = 256;
+            gainNode = audioContext.createGain();
+            gainNode.gain.value = currentVolume / 100;
+
+            fileSourceNode = audioContext.createBufferSource();
+            fileSourceNode.buffer = fileAudioBuffer;
+            fileSourceNode.loop = false;
+
+            setupAudioGraph('file');
+            
+            fileSourceNode.start(0);
+            
+            fileSourceNode.onended = () => {
+                stopProcessing();
+                showNotification('Воспроизведение завершено', 'info');
+            };
+
+            isRunning = true;
+            updateUIState();
+            
+            document.getElementById('visualizerPlaceholder').style.display = 'none';
+            drawVisualizer();
+            
+            showNotification('Воспроизведение начато', 'success');
+        }
+
+        function setupAudioGraph(sourceType) {
+            if (gainNode) gainNode.disconnect();
+
+            if (sourceType === 'microphone') {
+                sourceNode.connect(analyserNode);
+            } else {
+                fileSourceNode.connect(analyserNode);
+            }
+
+            // Применяем пользовательские параметры если выбран кастомный эффект
+            let distortion = 0;
+            let reverb = 0;
+            let echo = 0;
+            let speed = 100;
+            
+            if (currentEffect.startsWith('custom-')) {
+                const index = parseInt(currentEffect.split('-')[1]);
+                const effect = customEffects[index];
+                distortion = effect.distortion;
+                reverb = effect.reverb;
+                echo = effect.echo;
+                speed = effect.speed;
+            }
+
+            let lastNode = analyserNode;
+
+            // Применяем искажение
+            if (distortion > 0 || (currentEffect === 'robot' && distortion === 0)) {
+                const distortionNode = audioContext.createWaveShaper();
+                distortionNode.curve = makeDistortionCurve(currentEffect === 'robot' ? 400 : distortion * 4);
+                lastNode.connect(distortionNode);
+                lastNode = distortionNode;
+            }
+
+            // Применяем реверберацию
+            if (reverb > 0) {
+                const reverbNode = audioContext.createConvolver();
+                reverbNode.buffer = createReverbBuffer(reverb / 100);
+                lastNode.connect(reverbNode);
+                lastNode = reverbNode;
+            }
+
+            // Применяем эхо
+            if (echo > 0) {
+                const delayNode = audioContext.createDelay(1.0);
+                const feedbackNode = audioContext.createGain();
+                
+                delayNode.delayTime.value = echo / 100;
+                feedbackNode.gain.value = 0.5;
+                
+                lastNode.connect(delayNode);
+                delayNode.connect(feedbackNode);
+                feedbackNode.connect(delayNode);
+                delayNode.connect(gainNode);
+                
+                const dryGain = audioContext.createGain();
+                dryGain.gain.value = 0.7;
+                lastNode.connect(dryGain);
+                dryGain.connect(gainNode);
+            }
+
+            // Применяем эффекты
+            switch(currentEffect) {
+                case 'robot':
+                    const oscillator = audioContext.createOscillator();
+                    const modulatorGain = audioContext.createGain();
+                    
+                    oscillator.frequency.value = 100;
+                    oscillator.type = 'square';
+                    modulatorGain.gain.value = 0.5;
+                    
+                    lastNode.connect(modulatorGain);
+                    oscillator.connect(modulatorGain);
+                    modulatorGain.connect(gainNode);
+                    
+                    oscillator.start();
+                    break;
+
+                case 'squirrel':
+                    const highPass = audioContext.createBiquadFilter();
+                    highPass.type = 'highpass';
+                    highPass.frequency.value = 1000 + (pitchShift * 100);
+                    
+                    const pitchUp = audioContext.createDelay(5.0);
+                    pitchUp.delayTime.value = Math.abs(pitchShift) * 0.01;
+                    
+                    lastNode.connect(highPass);
+                    highPass.connect(pitchUp);
+                    pitchUp.connect(gainNode);
+                    gainNode.gain.value = (currentVolume / 100) * 1.2;
+                    break;
+
+                case 'demon':
+                    const lowPass = audioContext.createBiquadFilter();
+                    lowPass.type = 'lowpass';
+                    lowPass.frequency.value = 800 + (pitchShift * 50);
+                    
+                    const pitchDown = audioContext.createDelay(5.0);
+                    pitchDown.delayTime.value = Math.abs(pitchShift) * 0.02;
+                    
+                    lastNode.connect(lowPass);
+                    lowPass.connect(pitchDown);
+                    pitchDown.connect(gainNode);
+                    gainNode.gain.value = (currentVolume / 100) * 1.3;
+                    break;
+
+                default:
+                    if (!echo) {
+                        lastNode.connect(gainNode);
+                    }
+                    gainNode.gain.value = currentVolume / 100;
+                    break;
+            }
+
+            // Подключаем к выходу
+            gainNode.connect(audioContext.destination);
+        }
+
+        function makeDistortionCurve(amount) {
+            const k = typeof amount === 'number' ? amount : 50;
+            const n_samples = 44100;
+            const curve = new Float32Array(n_samples);
+            const deg = Math.PI / 180;
+            
+            for (let i = 0; i < n_samples; ++i) {
+                const x = i * 2 / n_samples - 1;
+                curve[i] = (3 + k) * x * 20 * deg / (Math.PI + k * Math.abs(x));
+            }
+            return curve;
+        }
+
+        function createReverbBuffer(duration) {
+            const sampleRate = audioContext.sampleRate;
+            const length = sampleRate * duration;
+            const buffer = audioContext.createBuffer(2, length, sampleRate);
+            
+            for (let channel = 0; channel < 2; channel++) {
+                const data = buffer.getChannelData(channel);
+                for (let i = 0; i < length; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 2);
+                }
+            }
+            return buffer;
+        }
+
+        function stopProcessing() {
+            if (fileSourceNode) {
+                try {
+                    fileSourceNode.stop();
+                } catch (e) {}
+                fileSourceNode = null;
+            }
+
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+
+            if (audioContext) {
+                audioContext.close();
+                audioContext = null;
+            }
+
+            sourceNode = null;
+            analyserNode = null;
+            gainNode = null;
+
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+
+            canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
+            document.getElementById('visualizerPlaceholder').style.display = 'block';
+
+            isRunning = false;
+            updateUIState();
+        }
+
+        function selectEffect(effect, element) {
+            currentEffect = effect;
+            
+            document.querySelectorAll('.effect-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            element.classList.add('active');
+
+            const pitchSlider = document.getElementById('pitchSlider');
+            switch(effect) {
+                case 'normal':
+                    pitchSlider.value = 0;
+                    break;
+                case 'robot':
+                    pitchSlider.value = 0;
+                    break;
+                case 'squirrel':
+                    pitchSlider.value = 8;
+                    break;
+                case 'demon':
+                    pitchSlider.value = -6;
+                    break;
+            }
+            updatePitch(pitchSlider.value);
+
+            if (isRunning && audioContext) {
+                if (currentMode === 'microphone') {
+                    setupAudioGraph('microphone');
+                } else {
+                    setupAudioGraph('file');
+                }
+            }
+            
+            updateModalEffectInfo();
+        }
+
+        function updatePitch(value) {
+            pitchShift = parseInt(value);
+            document.getElementById('pitchValue').textContent = pitchShift;
+            
+            const manualChange = event && event.type === 'input';
+            if (manualChange && currentEffect !== 'normal') {
+                currentEffect = 'normal';
+                document.querySelectorAll('.effect-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                document.querySelector('[data-effect="normal"]').classList.add('active');
+            }
+
+            if (isRunning && audioContext) {
+                if (currentMode === 'microphone') {
+                    setupAudioGraph('microphone');
+                } else {
+                    setupAudioGraph('file');
+                }
+            }
+            
+            updateModalEffectInfo();
+        }
+
+        function updateVolume(value) {
+            currentVolume = parseInt(value);
+            document.getElementById('volumeValue').textContent = value + '%';
+            
+            if (gainNode && audioContext) {
+                gainNode.gain.value = value / 100;
+            }
+            
+            updateModalEffectInfo();
+        }
+
+        function updateModalEffectInfo() {
+            let effectName = 'Обычный';
+            if (currentEffect === 'robot') effectName = 'Робот';
+            else if (currentEffect === 'squirrel') effectName = 'Белка';
+            else if (currentEffect === 'demon') effectName = 'Демон';
+            else if (currentEffect.startsWith('custom-')) {
+                const index = parseInt(currentEffect.split('-')[1]);
+                effectName = customEffects[index].name;
+            }
+            
+            document.getElementById('modalEffectInfo').textContent = 
+                `Текущий эффект: ${effectName} | Тон: ${pitchShift} | Громкость: ${currentVolume}%`;
+        }
+
+        function updateUIState() {
+            const startBtn = document.getElementById('startBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+            const footerStatus = document.getElementById('footerStatus');
+
+            if (isRunning) {
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+                statusDot.className = 'status-dot active';
+                statusText.textContent = currentMode === 'microphone' ? 'Запись' : 'Воспроизведение';
+                footerStatus.textContent = 'Активен';
+            } else {
+                startBtn.disabled = (currentMode === 'file' && !selectedFile);
+                stopBtn.disabled = true;
+                statusDot.className = 'status-dot';
+                statusText.textContent = 'Неактивен';
+                footerStatus.textContent = 'Готов к работе';
+                
+                if (currentMode === 'file' && selectedFile) {
+                    statusDot.classList.add('file-loaded');
+                    statusText.textContent = 'Файл загружен';
+                }
+            }
+        }
+
+        function drawVisualizer() {
+            if (!isRunning || !analyserNode) {
+                animationId = requestAnimationFrame(drawVisualizer);
+                return;
+            }
+
+            const bufferLength = analyserNode.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            
+            function draw() {
+                if (!isRunning) return;
+                
+                animationId = requestAnimationFrame(draw);
+                
+                analyserNode.getByteFrequencyData(dataArray);
+                
+                canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                const barWidth = (canvas.width / bufferLength) * 2.5;
+                let x = 0;
+                
+                for (let i = 0; i < bufferLength; i++) {
+                    const barHeight = (dataArray[i] / 255) * canvas.height;
+                    
+                    let color;
+                    if (barHeight < canvas.height * 0.6) {
+                        color = `rgb(46, ${Math.floor(204 - barHeight * 0.5)}, 113)`;
+                    } else if (barHeight < canvas.height * 0.8) {
+                        color = `rgb(241, 196, 15)`;
+                    } else {
+                        color = `rgb(231, 76, 60)`;
+                    }
+                    
+                    canvasCtx.fillStyle = color;
+                    canvasCtx.fillRect(x, canvas.height - barHeight, barWidth - 1, barHeight);
+                    
+                    x += barWidth;
+                }
+            }
+            
+            draw();
+        }
+
+        // Модальное окно прослушивания
+        function openListenModal() {
+            document.getElementById('listenModal').classList.add('show');
+            updateModalEffectInfo();
+            
+            // Настройка визуализатора в модальном окне
+            const modalCanvas = document.getElementById('modalVisualizer');
+            modalCanvas.width = modalCanvas.parentElement.clientWidth;
+            modalCanvas.height = 150;
+            
+            // Если есть активный аудиоконтекст, подключаем анализатор
+            if (analyserNode) {
+                drawModalVisualizer();
+            }
+        }
+
+        function closeListenModal() {
+            document.getElementById('listenModal').classList.remove('show');
+            
+            if (modalAnimationId) {
+                cancelAnimationFrame(modalAnimationId);
+                modalAnimationId = null;
+            }
+        }
+
+        function drawModalVisualizer() {
+            if (!analyserNode) return;
+            
+            const modalCanvas = document.getElementById('modalVisualizer');
+            const modalCtx = modalCanvas.getContext('2d');
+            const bufferLength = analyserNode.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            
+            function draw() {
+                if (!document.getElementById('listenModal').classList.contains('show')) {
+                    return;
+                }
+                
+                modalAnimationId = requestAnimationFrame(draw);
+                
+                analyserNode.getByteFrequencyData(dataArray);
+                
+                modalCtx.clearRect(0, 0, modalCanvas.width, modalCanvas.height);
+                
+                const barWidth = (modalCanvas.width / bufferLength) * 2.5;
+                let x = 0;
+                
+                for (let i = 0; i < bufferLength; i++) {
+                    const barHeight = (dataArray[i] / 255) * modalCanvas.height;
+                    
+                    let color;
+                    if (barHeight < modalCanvas.height * 0.6) {
+                        color = `rgb(46, ${Math.floor(204 - barHeight * 0.5)}, 113)`;
+                    } else if (barHeight < modalCanvas.height * 0.8) {
+                        color = `rgb(241, 196, 15)`;
+                    } else {
+                        color = `rgb(231, 76, 60)`;
+                    }
+                    
+                    modalCtx.fillStyle = color;
+                    modalCtx.fillRect(x, modalCanvas.height - barHeight, barWidth - 1, barHeight);
+                    
+                    x += barWidth;
+                }
+            }
+            
+            draw();
+        }
+
+        function toggleModalPlayback() {
+            const btn = document.getElementById('modalPlayBtn');
+            
+            if (isModalPlaying) {
+                // Пауза
+                btn.textContent = '▶';
+                btn.classList.remove('playing');
+                isModalPlaying = false;
+            } else {
+                // Воспроизведение
+                btn.textContent = '⏸';
+                btn.classList.add('playing');
+                isModalPlaying = true;
+                
+                // Здесь можно добавить логику воспроизведения с текущими эффектами
+                setTimeout(() => {
+                    if (isModalPlaying) {
+                        toggleModalPlayback();
+                    }
+                }, 3000);
+            }
+        }
+
+        function seekModalPlayback(value) {
+            // Логика перемотки
+            console.log('Перемотка на:', value + '%');
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(() => {
+                    notification.remove();
+                }, 300);
+            }, 3000);
+        }
+
+        // Закрытие модального окна по клику вне его
+        document.getElementById('listenModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeListenModal();
+            }
+        });
+
+        // Обработка закрытия страницы
+        window.addEventListener('beforeunload', () => {
+            stopProcessing();
+        });
+
+        // Инициализация
+        loadCustomEffects();
+        updateUIState();
+    </script>
+</body>
+</html>
